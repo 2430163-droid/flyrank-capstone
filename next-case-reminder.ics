@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//FlyRank Capstone//Next Case Study Reminder//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:flyrank-next-case-study-20270125@flyrank-capstone
+DTSTAMP:20261223T191500Z
+DTSTART:20270125T043000Z
+DTEND:20270125T050000Z
+SUMMARY:Add Next Portfolio Case Study: Settings Form + 3D Studio
+DESCRIPTION:Open NEXT_CASE_STUDY.md and load CLAUDE.md in your project chat. Merge drill/round-2-precise (settings/) to main, connect saved preferences to 3d/app.js, and write the 3-beat case study (Problem / What I did / What came of it).
+URL:https://github.com/2430163-droid/flyrank-capstone/blob/main/NEXT_CASE_STUDY.md
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder: Add next FlyRank portfolio case study
+END:VALARM
+END:VEVENT
+END:VCALENDAR
