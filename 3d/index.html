@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive 3D Studio - Krishna Agarwal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="back-link" href="../">&larr; Back to Shader Hero</a>
+      <div class="topbar__title-group">
+        <h1 class="topbar__title">Interactive 3D Studio</h1>
+        <span class="badge">Three.js &middot; Lazy-loaded</span>
+      </div>
+      <a
+        class="repo-link"
+        href="https://github.com/2430163-droid/flyrank-capstone/tree/main/3d"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Source Code
+      </a>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-card" aria-label="Interactive 3D viewport">
+        <div id="stage" class="stage">
+          <canvas id="stage-canvas" class="stage__canvas" aria-label="3D model viewer canvas"></canvas>
+
+          <div id="fallback-overlay" class="fallback" role="region" aria-label="Static 3D preview">
+            <svg class="fallback__art" viewBox="0 0 240 240" width="180" height="180" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#7ce8ff" />
+                  <stop offset="100%" stop-color="#5d5cff" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="120" cy="120" rx="92" ry="34" fill="none" stroke="url(#ringGrad)" stroke-width="4" transform="rotate(-24 120 120)" opacity="0.9" />
+              <ellipse cx="120" cy="120" rx="76" ry="28" fill="none" stroke="#8eeeff" stroke-width="3" transform="rotate(34 120 120)" opacity="0.7" />
+              <polygon points="120,76 158,98 158,142 120,164 82,142 82,98" fill="#18324a" stroke="#7ce8ff" stroke-width="2.5" />
+              <polygon points="120,76 158,98 120,120 82,98" fill="#2c6f8e" opacity="0.75" />
+              <polygon points="120,120 158,98 158,142 120,164" fill="#123047" opacity="0.9" />
+              <circle cx="204" cy="83" r="5" fill="#7ce8ff" />
+              <circle cx="36" cy="157" r="4" fill="#8e82ff" />
+            </svg>
+            <p id="fallback-text" class="fallback__text">Preparing lazy-loaded 3D engine...</p>
+            <button id="load-3d-btn" class="btn btn--primary" type="button" hidden>
+              Load Interactive 3D
+            </button>
+          </div>
+
+          <div class="stage__hint" aria-hidden="true">
+            Drag to orbit &middot; Pinch/scroll to zoom &middot; Drop a .glb file
+          </div>
+
+          <div id="perf-pill" class="perf-pill" aria-live="polite">
+            <span id="perf-fps">FPS: --</span>
+            <span>&middot;</span>
+            <span id="perf-tris">Tris: --</span>
+            <span>&middot;</span>
+            <span id="perf-draws">Draws: --</span>
+          </div>
+
+          <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+            Drop .glb / .gltf model to load
+          </div>
+        </div>
+        <p id="status-line" class="status-line" aria-live="polite">
+          Waiting for viewport intersection before fetching Three.js.
+        </p>
+      </section>
+
+      <aside class="panel" aria-label="3D configurator controls">
+        <div class="panel__group">
+          <h2 class="panel__heading">Geometry</h2>
+          <div class="segmented" role="group" aria-label="Built-in 3D model">
+            <button class="chip" type="button" data-preset="astrolabe" aria-pressed="true">Astrolabe</button>
+            <button class="chip" type="button" data-preset="knot" aria-pressed="false">Knot</button>
+            <button class="chip" type="button" data-preset="crystal" aria-pressed="false">Crystal</button>
+          </div>
+          <label class="upload-btn" for="glb-input">
+            Import .glb / .gltf
+          </label>
+          <input id="glb-input" class="sr-only" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" />
+        </div>
+
+        <div class="panel__group">
+          <h2 class="panel__heading">Material</h2>
+          <div class="swatches" role="group" aria-label="Color swatches">
+            <button class="swatch" type="button" data-color="#7ce8ff" style="--swatch:#7ce8ff" aria-label="Glacier Cyan" aria-pressed="true"></button>
+            <button class="swatch" type="button" data-color="#6ee7b7" style="--swatch:#6ee7b7" aria-label="Mint Emerald" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#a78bfa" style="--swatch:#a78bfa" aria-label="Soft Violet" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#fbbf24" style="--swatch:#fbbf24" aria-label="Warm Amber" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#f1f5f9" style="--swatch:#f1f5f9" aria-label="Brushed Pearl" aria-pressed="false"></button>
+            <label class="color-picker" title="Custom color">
+              <span class="sr-only">Custom base color</span>
+              <input id="color-input" type="color" value="#7ce8ff" />
+            </label>
+          </div>
+
+          <label class="slider-row" for="metalness-input">
+            <span>Metalness</span>
+            <output id="metalness-val" for="metalness-input">0.72</output>
+          </label>
+          <input id="metalness-input" type="range" min="0" max="1" step="0.02" value="0.72" />
+
+          <label class="slider-row" for="roughness-input">
+            <span>Roughness</span>
+            <output id="roughness-val" for="roughness-input">0.24</output>
+          </label>
+          <input id="roughness-input" type="range" min="0.04" max="1" step="0.02" value="0.24" />
+
+          <label class="toggle-row" for="wireframe-input">
+            <span>Wireframe mode</span>
+            <input id="wireframe-input" type="checkbox" />
+          </label>
+        </div>
+
+        <div class="panel__group">
+          <h2 class="panel__heading">Lighting Mood</h2>
+          <div class="segmented" role="group" aria-label="Environment lighting preset">
+            <button class="chip" type="button" data-mood="studio" aria-pressed="true">Studio</button>
+            <button class="chip" type="button" data-mood="aurora" aria-pressed="false">Aurora</button>
+            <button class="chip" type="button" data-mood="sunset" aria-pressed="false">Sunset</button>
+          </div>
+        </div>
+
+        <div class="panel__group">
+          <h2 class="panel__heading">Motion &amp; Camera</h2>
+          <label class="slider-row" for="speed-input">
+            <span>Auto-rotate speed</span>
+            <output id="speed-val" for="speed-input">1.0x</output>
+          </label>
+          <input id="speed-input" type="range" min="0" max="4" step="0.1" value="1.0" />
+
+          <div class="action-row">
+            <button id="pulse-btn" class="btn btn--primary" type="button">Pulse Wave</button>
+            <button id="reset-btn" class="btn btn--ghost" type="button">Reset View</button>
+          </div>
+        </div>
+
+        <div class="panel__group panel__group--meta">
+          <h2 class="panel__heading">FE-10 Perf Notes</h2>
+          <dl class="meta-grid">
+            <dt>Model payload</dt>
+            <dd id="meta-payload">0 KB (procedural)</dd>
+            <dt>Pixel ratio</dt>
+            <dd id="meta-dpr">--</dd>
+            <dt>Fallback</dt>
+            <dd>Static SVG + reduced-motion</dd>
+          </dl>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
