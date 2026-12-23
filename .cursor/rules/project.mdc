@@ -1,0 +1,17 @@
+---
+description: Core stack and engineering conventions
+globs:
+alwaysApply: true
+---
+
+# Project Conventions
+
+## Stack
+- HTML, CSS, and JavaScript (semantic markup, accessible UI, smooth motion)
+- Node.js (LTS) for local tooling
+
+## Rules
+- Use semantic HTML, keyboard accessibility, and `prefers-reduced-motion`
+- Animate `transform` and `opacity` instead of layout properties
+- Use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`)
+- Explain key decisions briefly in `README.md`
